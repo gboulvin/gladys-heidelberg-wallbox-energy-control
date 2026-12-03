@@ -13,5 +13,14 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the Heidelberg Wallbox Energy integration, created from the Gladys JavaScript template.
+- Heidelberg Energy Control wallbox read and driven locally over Modbus TCP (no dependency): state, power, energy, per-phase current and voltage, temperature, charging permission and maximum current (6 to 16 A).
+- Scene triggers: vehicle connected, vehicle disconnected, charging started, charging stopped, wallbox error.
+- Scene actions: allow or pause charging, set the maximum current, refresh the wallbox.
+- Dashboard widget with live power and energy, state, and allow / pause buttons.
+- Catalog and manifest texts in English, French, German and Spanish; the SDK was already at its latest version (0.16.1).
+
+### Removed
+
+- The template demo devices (weather station, plug, light, switch, camera, motion sensor) with their manifest entries, tests and documentation.
 
 [Unreleased]: https://github.com/gboulvin/gladys-heidelberg-wallbox-energy-control/commits/main

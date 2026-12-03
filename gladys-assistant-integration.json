@@ -3,176 +3,528 @@
   "type": "device",
   "name": "Heidelberg Wallbox Energy",
   "description": {
-    "en": "Borne Heidelberg en Modbus",
-    "fr": "Intégration Heidelberg Wallbox Energy Control pour Gladys Assistant.",
-    "de": "Heidelberg Wallbox Energy Control-Integration für Gladys Assistant.",
-    "es": "Integración de Heidelberg Wallbox Energy Control para Gladys Assistant."
+    "en": "Monitor and control a Heidelberg Energy Control wallbox over Modbus",
+    "fr": "Suivez et pilotez une borne Heidelberg Energy Control en Modbus",
+    "de": "Heidelberg Energy Control Wallbox über Modbus überwachen und steuern",
+    "es": "Supervisa y controla una wallbox Heidelberg Energy Control por Modbus"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-heidelberg-wallbox-energy-control:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-heidelberg-wallbox-energy-control/main/cover.png",
   "categories": ["vehicles", "energy"],
-  "transports": ["local", "cloud"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
       },
-      "links": [
-        {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
-        }
-      ]
+      "description": {
+        "en": "Enter the address of the Modbus TCP gateway (or RS-485 bridge) wired to the wallbox. Everything stays on your local network.",
+        "fr": "Indiquez l'adresse de la passerelle Modbus TCP (ou du pont RS-485) reliée à la borne. Tout reste sur votre réseau local.",
+        "de": "Geben Sie die Adresse des Modbus-TCP-Gateways (oder RS-485-Bridge) an der Wallbox ein. Alles bleibt in Ihrem lokalen Netzwerk.",
+        "es": "Indique la dirección de la pasarela Modbus TCP (o puente RS-485) conectada a la wallbox. Todo permanece en su red local."
+      }
     },
     {
-      "key": "latitude",
+      "key": "host",
+      "type": "string",
+      "label": {
+        "en": "Gateway address",
+        "fr": "Adresse de la passerelle",
+        "de": "Gateway-Adresse",
+        "es": "Dirección de la pasarela"
+      },
+      "description": {
+        "en": "IP address or host name of the Modbus TCP gateway.",
+        "fr": "Adresse IP ou nom d'hôte de la passerelle Modbus TCP.",
+        "de": "IP-Adresse oder Hostname des Modbus-TCP-Gateways.",
+        "es": "Dirección IP o nombre de host de la pasarela Modbus TCP."
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.1.50",
+        "fr": "ex. 192.168.1.50",
+        "de": "z. B. 192.168.1.50",
+        "es": "p. ej. 192.168.1.50"
+      },
+      "required": true
+    },
+    {
+      "key": "port",
       "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "label": {
+        "en": "Modbus TCP port",
+        "fr": "Port Modbus TCP",
+        "de": "Modbus-TCP-Port",
+        "es": "Puerto Modbus TCP"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "default": 502,
+      "min": 1,
+      "max": 65535
+    },
+    {
+      "key": "unit_id",
+      "type": "number",
+      "label": {
+        "en": "Modbus unit address",
+        "fr": "Adresse Modbus de la borne",
+        "de": "Modbus-Geräteadresse",
+        "es": "Dirección Modbus de la wallbox"
+      },
+      "description": {
+        "en": "Slave address of the wallbox on the bus (1 by default).",
+        "fr": "Adresse esclave de la borne sur le bus (1 par défaut).",
+        "de": "Slave-Adresse der Wallbox am Bus (Standard 1).",
+        "es": "Dirección esclava de la wallbox en el bus (1 por defecto)."
+      },
+      "required": false,
+      "default": 1,
+      "min": 1,
+      "max": 247
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the wallbox is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture de la borne, en secondes (une minute minimum).",
+        "de": "Wie oft die Wallbox gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura de la wallbox, en segundos (mínimo un minuto)."
       },
       "required": false,
-      "default": 300,
+      "default": 60,
       "min": 60,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "vehicle_connected",
+      "label": {
+        "en": "Vehicle connected",
+        "fr": "Véhicule branché",
+        "de": "Fahrzeug verbunden",
+        "es": "Vehículo conectado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A vehicle was plugged into the wallbox.",
+        "fr": "Un véhicule vient d'être branché sur la borne.",
+        "de": "Ein Fahrzeug wurde an die Wallbox angeschlossen.",
+        "es": "Se ha conectado un vehículo a la wallbox."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "label": {
+            "en": "Wallbox",
+            "fr": "Borne",
+            "de": "Wallbox",
+            "es": "Wallbox"
+          }
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "state",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Charging state",
+            "fr": "État de charge",
+            "de": "Ladezustand",
+            "es": "Estado de carga"
+          }
+        },
+        {
+          "key": "power",
+          "type": "number",
+          "label": {
+            "en": "Power (W)",
+            "fr": "Puissance (W)",
+            "de": "Leistung (W)",
+            "es": "Potencia (W)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "vehicle_disconnected",
+      "label": {
+        "en": "Vehicle disconnected",
+        "fr": "Véhicule débranché",
+        "de": "Fahrzeug getrennt",
+        "es": "Vehículo desconectado"
+      },
+      "description": {
+        "en": "The vehicle was unplugged from the wallbox.",
+        "fr": "Le véhicule vient d'être débranché de la borne.",
+        "de": "Das Fahrzeug wurde von der Wallbox getrennt.",
+        "es": "Se ha desconectado el vehículo de la wallbox."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Wallbox",
+            "fr": "Borne",
+            "de": "Wallbox",
+            "es": "Wallbox"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "Charging state",
+            "fr": "État de charge",
+            "de": "Ladezustand",
+            "es": "Estado de carga"
+          }
+        },
+        {
+          "key": "power",
+          "type": "number",
+          "label": {
+            "en": "Power (W)",
+            "fr": "Puissance (W)",
+            "de": "Leistung (W)",
+            "es": "Potencia (W)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "charging_started",
+      "label": {
+        "en": "Charging started",
+        "fr": "Charge démarrée",
+        "de": "Laden gestartet",
+        "es": "Carga iniciada"
+      },
+      "description": {
+        "en": "The vehicle started drawing power.",
+        "fr": "Le véhicule a commencé à consommer de l'énergie.",
+        "de": "Das Fahrzeug hat begonnen, Strom zu beziehen.",
+        "es": "El vehículo ha empezado a consumir energía."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Wallbox",
+            "fr": "Borne",
+            "de": "Wallbox",
+            "es": "Wallbox"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "Charging state",
+            "fr": "État de charge",
+            "de": "Ladezustand",
+            "es": "Estado de carga"
+          }
+        },
+        {
+          "key": "power",
+          "type": "number",
+          "label": {
+            "en": "Power (W)",
+            "fr": "Puissance (W)",
+            "de": "Leistung (W)",
+            "es": "Potencia (W)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "charging_stopped",
+      "label": {
+        "en": "Charging stopped",
+        "fr": "Charge terminée",
+        "de": "Laden beendet",
+        "es": "Carga finalizada"
+      },
+      "description": {
+        "en": "The vehicle stopped drawing power (full or paused).",
+        "fr": "Le véhicule ne consomme plus (batterie pleine ou pause).",
+        "de": "Das Fahrzeug bezieht keinen Strom mehr (voll oder pausiert).",
+        "es": "El vehículo ya no consume (batería llena o pausa)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Wallbox",
+            "fr": "Borne",
+            "de": "Wallbox",
+            "es": "Wallbox"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "Charging state",
+            "fr": "État de charge",
+            "de": "Ladezustand",
+            "es": "Estado de carga"
+          }
+        },
+        {
+          "key": "power",
+          "type": "number",
+          "label": {
+            "en": "Power (W)",
+            "fr": "Puissance (W)",
+            "de": "Leistung (W)",
+            "es": "Potencia (W)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "wallbox_error",
+      "label": {
+        "en": "Wallbox error",
+        "fr": "Erreur de la borne",
+        "de": "Wallbox-Fehler",
+        "es": "Error de la wallbox"
+      },
+      "description": {
+        "en": "The wallbox reported a fault state.",
+        "fr": "La borne a signalé un état de défaut.",
+        "de": "Die Wallbox hat einen Fehlerzustand gemeldet.",
+        "es": "La wallbox ha notificado un estado de fallo."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Wallbox",
+            "fr": "Borne",
+            "de": "Wallbox",
+            "es": "Wallbox"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "Charging state",
+            "fr": "État de charge",
+            "de": "Ladezustand",
+            "es": "Estado de carga"
+          }
+        },
+        {
+          "key": "power",
+          "type": "number",
+          "label": {
+            "en": "Power (W)",
+            "fr": "Puissance (W)",
+            "de": "Leistung (W)",
+            "es": "Potencia (W)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "set_charging_enabled",
+      "label": {
+        "en": "Allow or pause charging",
+        "fr": "Autoriser ou suspendre la charge",
+        "de": "Laden erlauben oder pausieren",
+        "es": "Permitir o pausar la carga"
+      },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Unlock or lock charging on the wallbox (remote lock).",
+        "fr": "Déverrouille ou verrouille la charge de la borne (verrou distant).",
+        "de": "Entsperrt oder sperrt das Laden der Wallbox (Fernsperre).",
+        "es": "Desbloquea o bloquea la carga de la wallbox (bloqueo remoto)."
       },
       "timeout_seconds": 15,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "key": "enabled",
+          "type": "boolean",
+          "label": {
+            "en": "Charging allowed",
+            "fr": "Charge autorisée",
+            "de": "Laden erlaubt",
+            "es": "Carga permitida"
+          },
+          "required": true,
+          "default": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "charging_enabled",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Charging allowed",
+            "fr": "Charge autorisée",
+            "de": "Laden erlaubt",
+            "es": "Carga permitida"
+          }
+        }
+      ]
+    },
+    {
+      "key": "set_max_current",
+      "label": {
+        "en": "Set the maximum current",
+        "fr": "Régler le courant maximal",
+        "de": "Maximalstrom einstellen",
+        "es": "Ajustar la corriente máxima"
+      },
+      "description": {
+        "en": "Limit the charging current, from 6 to 16 A.",
+        "fr": "Limite le courant de charge, de 6 à 16 A.",
+        "de": "Begrenzt den Ladestrom von 6 bis 16 A.",
+        "es": "Limita la corriente de carga, de 6 a 16 A."
+      },
+      "timeout_seconds": 15,
+      "fields": [
+        {
+          "key": "current",
+          "type": "number",
+          "label": {
+            "en": "Current (A)",
+            "fr": "Courant (A)",
+            "de": "Strom (A)",
+            "es": "Corriente (A)"
+          },
+          "required": true,
+          "default": 16,
+          "min": 6,
+          "max": 16
+        }
+      ],
+      "outputs": [
+        {
+          "key": "current",
+          "type": "number",
+          "label": {
+            "en": "Applied current (A)",
+            "fr": "Courant appliqué (A)",
+            "de": "Eingestellter Strom (A)",
+            "es": "Corriente aplicada (A)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_status",
+      "label": {
+        "en": "Refresh the wallbox",
+        "fr": "Rafraîchir la borne",
+        "de": "Wallbox aktualisieren",
+        "es": "Actualizar la wallbox"
+      },
+      "description": {
+        "en": "Read the wallbox now and return its state.",
+        "fr": "Lit la borne maintenant et renvoie son état.",
+        "de": "Liest die Wallbox jetzt und liefert ihren Zustand.",
+        "es": "Lee la wallbox ahora y devuelve su estado."
+      },
+      "timeout_seconds": 30,
+      "outputs": [
+        {
+          "key": "power",
+          "type": "number",
+          "label": {
+            "en": "Power (W)",
+            "fr": "Puissance (W)",
+            "de": "Leistung (W)",
+            "es": "Potencia (W)"
+          }
+        },
+        {
+          "key": "charging",
+          "type": "boolean",
+          "label": {
+            "en": "Charging",
+            "fr": "En charge",
+            "de": "Lädt",
+            "es": "Cargando"
+          }
+        },
+        {
+          "key": "plugged",
+          "type": "boolean",
+          "label": {
+            "en": "Vehicle connected",
+            "fr": "Véhicule branché",
+            "de": "Fahrzeug verbunden",
+            "es": "Vehículo conectado"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "wallbox_status",
+      "label": {
+        "en": "Wallbox",
+        "fr": "Borne de recharge",
+        "de": "Wallbox",
+        "es": "Wallbox"
       },
-      "icon": "activity",
+      "description": {
+        "en": "Power, energy, state and charging controls.",
+        "fr": "Puissance, énergie, état et commandes de charge.",
+        "de": "Leistung, Energie, Zustand und Ladesteuerung.",
+        "es": "Potencia, energía, estado y control de carga."
+      },
+      "icon": "zap",
       "action_timeout_seconds": 15
     }
   ]
