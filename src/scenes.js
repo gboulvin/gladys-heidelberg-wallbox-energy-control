@@ -1,41 +1,32 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
-//
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
-// `gladys.onSceneAction(key, ...)`.
-//
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
-//
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+// Scene actions (manifest `scene_actions`), keyed by the action `key`.
+// index.js registers each with `gladys.onSceneAction(key, ...)`.
+//   - `fields` arrive resolved and validated by the core;
+//   - resolve an object of the declared scalar `outputs`;
+//   - throwing fails THIS action only (the scene continues);
+//   - never fire a scene event as a consequence of an action received here.
+// The scene TRIGGERS are fired by the device, see src/devices/wallbox.js.
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
+import { refreshStatus, setChargingEnabled, setMaxCurrent } from './devices/wallbox.js';
 
 const logger = createLogger({ name: 'scenes' });
 
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  async set_charging_enabled(gladys, { fields, config }) {
+    logger.info(`Scene action set_charging_enabled <- ${fields.enabled}`);
+    const enabled = await setChargingEnabled(gladys, config, fields.enabled === true);
+    return { charging_enabled: enabled };
+  },
+
+  async set_max_current(gladys, { fields, config }) {
+    logger.info(`Scene action set_max_current <- ${fields.current}`);
+    return { current: await setMaxCurrent(gladys, config, fields.current) };
+  },
+
+  async refresh_status(gladys, { config }) {
+    const status = await refreshStatus(gladys, config);
+    return { power: status.power, charging: status.charging, plugged: status.plugged };
   },
 };
